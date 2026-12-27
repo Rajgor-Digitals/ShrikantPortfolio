@@ -44,6 +44,11 @@
   const prevBtn = document.querySelector('.nav-case.prev');
   const nextBtn = document.querySelector('.nav-case.next');
 
+  const aboutModal = document.querySelector('.about-modal');
+  const aboutClose = aboutModal.querySelector('.about-close');
+  const aboutProjectsBtn = document.getElementById('aboutProjectsBtn');
+  const aboutContactBtn = document.getElementById('aboutContactBtn');
+
   const contactModal = document.querySelector('.contact-modal');
   const contactClose = contactModal.querySelector('.contact-close');
   const contactTitle = contactModal.querySelector('#contactModalTitle');
@@ -79,7 +84,7 @@
   let mSwayAnim = null;
   let wheelLock = 0;
   let touchY = null;
-  let modalOpen = false;
+  let activeModal = null;
   let lastFocusedEl = null;
   let copyTimer = null;
 
@@ -1050,37 +1055,63 @@
     else swapTo(cur - 1);
   }
 
-  // Controls
+  function getModalFocusables(modalEl) {
+    return Array.from(
+      modalEl.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])')
+    );
+  }
+
+  function openModal(modalEl, focusEl, { preserveTrigger = false } = {}) {
+    if (!preserveTrigger) {
+      lastFocusedEl = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    }
+    if (activeModal && activeModal !== modalEl) {
+      activeModal.classList.remove('open');
+      activeModal.setAttribute('aria-hidden', 'true');
+    }
+    activeModal = modalEl;
+    modalEl.classList.add('open');
+    modalEl.setAttribute('aria-hidden', 'false');
+    if (focusEl) focusEl.focus({ preventScroll: true });
+  }
+
+  function closeModal({ restoreFocus = true } = {}) {
+    if (!activeModal) return;
+    activeModal.classList.remove('open');
+    activeModal.setAttribute('aria-hidden', 'true');
+    activeModal = null;
+    if (restoreFocus && lastFocusedEl && lastFocusedEl.isConnected) {
+      lastFocusedEl.focus({ preventScroll: true });
+    }
+    if (restoreFocus) lastFocusedEl = null;
+  }
+
+  function openContactModal(heading, opts) {
+    contactTitle.textContent = heading;
+    openModal(contactModal, contactClose, opts);
+  }
+
   t1.addEventListener('click', () => {
-    if (mode === 'case') toHero();
+    openModal(aboutModal, aboutClose);
   });
 
   t2.addEventListener('click', () => {
     if (mode === 'hero') toCase();
   });
 
-  const modalFocusables = Array.from(
-    contactModal.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])')
-  );
+  aboutClose.addEventListener('click', () => closeModal());
+  aboutModal.addEventListener('click', e => {
+    if (e.target === aboutModal) closeModal();
+  });
 
-  function openContactModal(heading) {
-    lastFocusedEl = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    contactTitle.textContent = heading;
-    modalOpen = true;
-    contactModal.classList.add('open');
-    contactModal.setAttribute('aria-hidden', 'false');
-    contactClose.focus({ preventScroll: true });
-  }
+  aboutProjectsBtn.addEventListener('click', () => {
+    closeModal({ restoreFocus: false });
+    if (mode === 'hero') toCase();
+  });
 
-  function closeContactModal() {
-    modalOpen = false;
-    contactModal.classList.remove('open');
-    contactModal.setAttribute('aria-hidden', 'true');
-    if (lastFocusedEl && lastFocusedEl.isConnected) {
-      lastFocusedEl.focus({ preventScroll: true });
-    }
-    lastFocusedEl = null;
-  }
+  aboutContactBtn.addEventListener('click', () => {
+    openContactModal('Get in touch', { preserveTrigger: true });
+  });
 
   t3.addEventListener('click', e => {
     e.preventDefault();
@@ -1092,9 +1123,9 @@
     openContactModal('Discuss a project');
   });
 
-  contactClose.addEventListener('click', closeContactModal);
+  contactClose.addEventListener('click', () => closeModal());
   contactModal.addEventListener('click', e => {
-    if (e.target === contactModal) closeContactModal();
+    if (e.target === contactModal) closeModal();
   });
 
   async function copyText(text) {
@@ -1144,8 +1175,9 @@
   });
 
   window.addEventListener('wheel', e => {
+    if (activeModal) return;
     e.preventDefault();
-    if (modalOpen || busy || Math.abs(e.deltaY) < 18) return;
+    if (busy || Math.abs(e.deltaY) < 18) return;
     const now = performance.now();
     if (now < wheelLock) return;
     wheelLock = now + 900;
@@ -1154,12 +1186,12 @@
   }, { passive: false });
 
   window.addEventListener('touchstart', e => {
-    if (modalOpen) return;
+    if (activeModal) return;
     if (e.touches.length === 1) touchY = e.touches[0].clientY;
   }, { passive: true });
 
   window.addEventListener('touchend', e => {
-    if (modalOpen || touchY === null || e.changedTouches.length !== 1) return;
+    if (activeModal || touchY === null || e.changedTouches.length !== 1) return;
     const dy = touchY - e.changedTouches[0].clientY;
     touchY = null;
     if (busy || Math.abs(dy) < 40) return;
@@ -1168,21 +1200,24 @@
   }, { passive: true });
 
   window.addEventListener('keydown', e => {
-    if (modalOpen) {
+    if (activeModal) {
       if (e.key === 'Escape') {
         e.preventDefault();
-        closeContactModal();
+        closeModal();
         return;
       }
-      if (e.key === 'Tab' && modalFocusables.length > 0) {
-        const first = modalFocusables[0];
-        const last = modalFocusables[modalFocusables.length - 1];
-        if (e.shiftKey && (document.activeElement === first || !contactModal.contains(document.activeElement))) {
-          e.preventDefault();
-          last.focus();
-        } else if (!e.shiftKey && (document.activeElement === last || !contactModal.contains(document.activeElement))) {
-          e.preventDefault();
-          first.focus();
+      if (e.key === 'Tab') {
+        const focusables = getModalFocusables(activeModal);
+        if (focusables.length > 0) {
+          const first = focusables[0];
+          const last = focusables[focusables.length - 1];
+          if (e.shiftKey && (document.activeElement === first || !activeModal.contains(document.activeElement))) {
+            e.preventDefault();
+            last.focus();
+          } else if (!e.shiftKey && (document.activeElement === last || !activeModal.contains(document.activeElement))) {
+            e.preventDefault();
+            first.focus();
+          }
         }
       }
       return;

@@ -7,7 +7,7 @@ window.PORTFOLIO_DATA = (() => {
   const HX = u => 'https://images.higgs.ai/?default=1&output=webp&url=' + encodeURIComponent(u) + `&w=${imgW}&q=${imgQ}`;
 
   return {
-    email: 'hello@shrikant.dev',
+    email: 'shrikantrajgor0@gmail.com',
     assets: {
       plate: 'assets/hero-plate-hd.jpg?v=4',
       casePlate: 'assets/case-plate.jpg?v=6',
@@ -17,25 +17,25 @@ window.PORTFOLIO_DATA = (() => {
     },
     cases: [
       {
-        title: 'DEVFLOW CLOUD',
-        rows: ['REACT • NODE.JS • MONGODB', 'FULL-STACK WEB APP', '2026'],
-        key: '// devflow cloud',
-        text: '— a full-stack team sprint & API monitor built with React, Express, and JWT auth.',
-        repo: 'https://github.com/shrikant/devflow-cloud'
+        title: 'RAJGOR DIGITALS',
+        rows: ['HTML5 • CSS3 • JAVASCRIPT', 'FREELANCE WEB STUDIO', '2024 – PRESENT'],
+        key: '// rajgor digitals',
+        text: '— founded and managed a freelance web studio delivering paid responsive websites for local businesses.',
+        repo: 'https://github.com/Rajgor-Digitals/Rajgor-Digitals'
       },
       {
-        title: 'NEURAL NOTES',
-        rows: ['PYTHON • FASTAPI • SQLITE', 'AI STUDY ASSISTANT', '2026'],
-        key: '// neural notes',
-        text: '— a BCA semester study tool that turns lecture PDFs into indexed flashcards and quizzes.',
-        repo: 'https://github.com/shrikant/neural-notes'
+        title: 'MAJAMAMEET',
+        rows: ['PHP • MYSQL • JAVASCRIPT', 'EVENT TICKET & QR APP', '2025'],
+        key: '// majamameet',
+        text: '— full-stack event participant management web app with QR-based validation replacing manual entry.',
+        repo: 'https://github.com/Rajgor-Digitals/Majamameet'
       },
       {
-        title: 'CAMPUS PULSE',
-        rows: ['NEXT.JS • POSTGRES • DOCKER', 'CAMPUS PORTAL API', '2025'],
-        key: '// campus pulse',
-        text: '— an automated attendance, timetable, and noticeboard portal for college departments.',
-        repo: 'https://github.com/shrikant/campus-pulse'
+        title: 'AKSHAT FASHION',
+        rows: ['HTML5 • CSS3 • RESPONSIVE UI', 'CLIENT RETAIL WEBSITE', '2025'],
+        key: '// new akshat fashion',
+        text: '— responsive retail & fashion showcase website built under Rajgor Digitals for clean product browsing.',
+        repo: 'https://github.com/Rajgor-Digitals/New-Akshat-Fashion'
       }
     ]
   };

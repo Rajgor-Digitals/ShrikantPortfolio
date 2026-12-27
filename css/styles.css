@@ -236,7 +236,8 @@ svg.wm text {
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
-  font-size: 9px;
+  gap: 6px;
+  font-size: 8.5px;
   font-weight: 700;
   padding: 6px 0 3px;
   border-bottom: 1px solid rgba(20, 22, 21, .16);
@@ -244,6 +245,8 @@ svg.wm text {
 
 .badge .card .row b {
   font-weight: 600;
+  text-align: right;
+  letter-spacing: -.01em;
 }
 
 .badge .hit {
@@ -977,8 +980,9 @@ body.is-case .desc .repo-link {
   transform: translateY(calc(-1 * var(--n)));
 }
 
-/* Glassmorphic Contact Modal */
-.contact-modal {
+/* Glassmorphic About & Contact Modals */
+.contact-modal,
+.about-modal {
   position: fixed;
   inset: 0;
   z-index: 40;
@@ -995,16 +999,18 @@ body.is-case .desc .repo-link {
   transition: opacity .25s ease, visibility .25s ease;
 }
 
-.contact-modal.open {
+.contact-modal.open,
+.about-modal.open {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
 }
 
-.contact-card {
+.contact-card,
+.about-card {
   position: relative;
   width: min(92vw, 440px);
-  background: rgba(22, 23, 27, .88);
+  background: rgba(22, 23, 27, .9);
   border: 1px solid rgba(255, 255, 255, .16);
   border-radius: 18px;
   padding: 28px 26px 24px;
@@ -1014,11 +1020,21 @@ body.is-case .desc .repo-link {
   transition: transform .28s cubic-bezier(.2, .8, .2, 1);
 }
 
-.contact-modal.open .contact-card {
+.about-card {
+  width: min(94vw, 720px);
+  max-height: min(86vh, 720px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+
+.contact-modal.open .contact-card,
+.about-modal.open .about-card {
   transform: translateY(0) scale(1);
 }
 
-.contact-close {
+.contact-close,
+.about-close {
   position: absolute;
   top: 16px;
   right: 16px;
@@ -1035,11 +1051,13 @@ body.is-case .desc .repo-link {
   place-items: center;
 }
 
-.contact-close:hover {
+.contact-close:hover,
+.about-close:hover {
   background: rgba(255, 255, 255, .16);
 }
 
-.contact-badge {
+.contact-badge,
+.about-badge {
   display: inline-block;
   font-size: 11px;
   font-weight: 700;
@@ -1047,20 +1065,115 @@ body.is-case .desc .repo-link {
   text-transform: uppercase;
   color: #a5b4fc;
   margin-bottom: 8px;
+  padding-right: 38px;
 }
 
-.contact-card h3 {
+.contact-card h3,
+.about-card h3 {
   margin: 0;
   font-size: 26px;
   font-weight: 800;
   letter-spacing: -.02em;
 }
 
-.contact-card .sub {
+.contact-card .sub,
+.about-card .sub {
   margin: 8px 0 20px;
   font-size: 14px;
   line-height: 1.45;
   color: rgba(255, 255, 255, .74);
+}
+
+.about-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.about-block {
+  background: rgba(255, 255, 255, .04);
+  border: 1px solid rgba(255, 255, 255, .09);
+  border-radius: 14px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.about-block h4,
+.about-skill-group h4 {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, .55);
+}
+
+.about-item-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.about-item-top strong {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.about-item-top span,
+.about-item-top a {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #a5b4fc;
+  text-decoration: none;
+}
+
+.about-item-top a:hover {
+  text-decoration: underline;
+}
+
+.about-item p {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, .72);
+}
+
+.about-skills-wrap {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.about-skill-group {
+  background: rgba(255, 255, 255, .04);
+  border: 1px solid rgba(255, 255, 255, .09);
+  border-radius: 14px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.about-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.about-pills span {
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .07);
+  border: 1px solid rgba(255, 255, 255, .12);
+  color: rgba(255, 255, 255, .9);
 }
 
 .contact-links {
@@ -1103,7 +1216,15 @@ body.is-case .desc .repo-link {
   margin-top: 16px;
 }
 
-.contact-btn {
+.about-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.contact-btn,
+.about-btn {
   height: 42px;
   border-radius: 10px;
   border: 1px solid rgba(255, 255, 255, .18);
@@ -1119,14 +1240,28 @@ body.is-case .desc .repo-link {
   justify-content: center;
 }
 
-.contact-btn.primary {
+.contact-btn.primary,
+.about-btn.primary {
   background: #ffffff;
   color: #0d0f0e;
   border-color: #ffffff;
 }
 
-.contact-btn:hover {
+.contact-btn:hover,
+.about-btn:hover {
   filter: brightness(1.08);
+}
+
+@media (max-width: 680px) {
+  .about-card {
+    padding: 22px 18px 20px;
+  }
+
+  .about-grid,
+  .about-skills-wrap,
+  .about-actions {
+    grid-template-columns: 1fr;
+  }
 }
 
 .nav-case {
@@ -1521,7 +1656,8 @@ body.low-spec .caseplate-blur {
   display: none;
 }
 
-body.low-spec .contact-modal {
+body.low-spec .contact-modal,
+body.low-spec .about-modal {
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
   background: rgba(12, 13, 16, .88);
@@ -1538,7 +1674,10 @@ body.low-spec .cv-bar {
 .screen-hit:focus-visible,
 .contact-close:focus-visible,
 .contact-item:focus-visible,
-.contact-btn:focus-visible {
+.contact-btn:focus-visible,
+.about-close:focus-visible,
+.about-btn:focus-visible,
+.about-item-top a:focus-visible {
   outline: 2px solid #a5b4fc;
   outline-offset: 3px;
 }
@@ -1556,7 +1695,9 @@ body.low-spec .cv-bar {
   .nav-case,
   .nav-case .c,
   .contact-modal,
-  .contact-card {
+  .contact-card,
+  .about-modal,
+  .about-card {
     transition: none !important;
   }
 
