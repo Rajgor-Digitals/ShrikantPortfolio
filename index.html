@@ -164,11 +164,68 @@
   </div>
 
   <div class="ui">
-    <button type="button" class="tag t1 pre">about me</button>
-    <button type="button" class="tag t2 pre">projects</button>
-    <a class="tag t3 pre" href="mailto:shrikantrajgor0@gmail.com">contacts</a>
-    <a class="tag t4 pre" href="mailto:shrikantrajgor0@gmail.com?subject=Project%20Inquiry%20%E2%80%94%20Shrikant%20Rajgor">discuss a
-      project</a>
+    <header class="topbar pre" role="banner">
+      <nav class="tb-inner" aria-label="Primary navigation">
+        <button type="button" class="tb-brand" aria-label="Back to home">SHRIKANT<span>.</span></button>
+
+        <div class="tb-links">
+          <div class="tb-drop" data-drop="about">
+            <button type="button" class="tb-link" aria-expanded="false" aria-haspopup="true" aria-controls="menuAbout">
+              About
+              <svg class="tb-caret" viewBox="0 0 12 8" aria-hidden="true"><path d="M1.5 1.5L6 6l4.5-4.5"/></svg>
+            </button>
+            <div class="tb-menu" id="menuAbout" role="menu">
+              <button type="button" class="tb-menu-item" role="menuitem" data-open-about><strong>Bio &amp; Overview</strong><span>Web Developer &amp; BCA Student</span></button>
+              <button type="button" class="tb-menu-item" role="menuitem" data-open-about><strong>Education</strong><span>Veeraytan BCA &amp; HSC (83%)</span></button>
+              <button type="button" class="tb-menu-item" role="menuitem" data-open-about><strong>Skills &amp; Office</strong><span>HTML, CSS, JS, PHP, Python, MySQL</span></button>
+              <button type="button" class="tb-menu-item" role="menuitem" data-open-about><strong>Languages</strong><span>English • Hindi • Gujarati</span></button>
+            </div>
+          </div>
+
+          <div class="tb-drop" data-drop="projects">
+            <button type="button" class="tb-link" aria-expanded="false" aria-haspopup="true" aria-controls="menuProjects">
+              Projects
+              <svg class="tb-caret" viewBox="0 0 12 8" aria-hidden="true"><path d="M1.5 1.5L6 6l4.5-4.5"/></svg>
+            </button>
+            <div class="tb-menu" id="menuProjects" role="menu">
+              <button type="button" class="tb-menu-item" role="menuitem" data-case-idx="0"><strong>Rajgor Digitals</strong><span>Freelance web studio • rajgordigitals.in</span></button>
+              <button type="button" class="tb-menu-item" role="menuitem" data-case-idx="1"><strong>MajamaMeet</strong><span>QR event ticket app • PHP &amp; MySQL</span></button>
+              <button type="button" class="tb-menu-item" role="menuitem" data-case-idx="2"><strong>Akshat Fashion</strong><span>Responsive retail client site</span></button>
+            </div>
+          </div>
+
+          <a class="tb-link" href="assets/ShrikantResume.pdf" target="_blank" rel="noopener noreferrer">Resume</a>
+          <button type="button" class="tb-link" data-open-contact="Get in touch">Contact</button>
+        </div>
+
+        <div class="tb-actions">
+          <a class="tb-ghost-link" href="https://github.com/Rajgor-Digitals" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M1.5 8h13M8 1.5c2 2 2 11 0 13M8 1.5c-2 2-2 11 0 13"/></svg>
+            <span>GitHub</span>
+          </a>
+          <a class="tb-btn primary" href="mailto:shrikantrajgor0@gmail.com?subject=Project%20Inquiry%20%E2%80%94%20Shrikant%20Rajgor" data-open-contact="Discuss a project">Hire me</a>
+          <a class="tb-btn outline" href="assets/ShrikantResume.pdf" target="_blank" rel="noopener noreferrer" download="Shrikant_Rajgor_Resume.pdf">Resume ↗</a>
+          <button type="button" class="tb-burger" aria-label="Toggle menu" aria-expanded="false" aria-controls="mobileDrawer">
+            <span></span><span></span><span></span>
+          </button>
+        </div>
+      </nav>
+
+      <div class="tb-drawer" id="mobileDrawer" aria-hidden="true">
+        <button type="button" class="tb-drawer-item" data-open-about><strong>About Me</strong><span>Education, Skills &amp; Bio</span></button>
+        <div class="tb-drawer-group">
+          <div class="tb-drawer-label">Projects</div>
+          <button type="button" class="tb-drawer-item" data-case-idx="0"><strong>Rajgor Digitals</strong><span>Freelance Web Studio</span></button>
+          <button type="button" class="tb-drawer-item" data-case-idx="1"><strong>MajamaMeet</strong><span>QR Event Web App</span></button>
+          <button type="button" class="tb-drawer-item" data-case-idx="2"><strong>Akshat Fashion</strong><span>Retail Storefront</span></button>
+        </div>
+        <button type="button" class="tb-drawer-item" data-open-contact="Get in touch"><strong>Contact</strong><span>Email, Phone &amp; Website</span></button>
+        <div class="tb-drawer-actions">
+          <a class="tb-btn primary" href="mailto:shrikantrajgor0@gmail.com?subject=Project%20Inquiry%20%E2%80%94%20Shrikant%20Rajgor" data-open-contact="Discuss a project">Hire me</a>
+          <a class="tb-btn outline" href="assets/ShrikantResume.pdf" target="_blank" rel="noopener noreferrer" download="Shrikant_Rajgor_Resume.pdf">Resume ↗</a>
+        </div>
+      </div>
+    </header>
 
     <svg class="m-wm m-only pre" viewBox="0 0 1440 240" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
       <defs>
@@ -187,8 +244,6 @@
       </svg>
     </div>
     <div class="m-badge m-only pre"></div>
-
-    <button type="button" class="logo" aria-label="Back to home">SHRIKANT</button>
 
     <div class="ticket" aria-live="polite">
       <span class="hole tl"></span>

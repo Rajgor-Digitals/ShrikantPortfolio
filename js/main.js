@@ -21,12 +21,16 @@
   const screenHit = document.querySelector('.screen-hit');
   const caseViews = Array.from(document.querySelectorAll('.screen .case-view'));
 
-  const tags = Array.from(document.querySelectorAll('.tag'));
-  const t1 = document.querySelector('.t1');
-  const t2 = document.querySelector('.t2');
-  const t3 = document.querySelector('.t3');
-  const t4 = document.querySelector('.t4');
-  const logo = document.querySelector('.logo');
+  const topbar = document.querySelector('.topbar');
+  const tbInner = topbar.querySelector('.tb-inner');
+  const tbBrand = topbar.querySelector('.tb-brand');
+  const tbDrops = Array.from(topbar.querySelectorAll('.tb-drop'));
+  const tbAboutDrop = topbar.querySelector('[data-drop="about"]');
+  const tbProjectsDrop = topbar.querySelector('[data-drop="projects"]');
+  const tbContactLink = topbar.querySelector('.tb-links [data-open-contact]');
+  const tbCaseButtons = Array.from(topbar.querySelectorAll('[data-case-idx]'));
+  const tbBurger = topbar.querySelector('.tb-burger');
+  const tbDrawer = topbar.querySelector('.tb-drawer');
   const hint = document.querySelector('.hint');
 
   const mWm = document.querySelector('.m-wm');
@@ -340,13 +344,11 @@
 
     const ease = 'cubic-bezier(.2,.8,.2,1)';
 
-    tags.forEach((el, idx) => {
-      const a = el.animate(
-        [{ opacity: 0, transform: 'translateY(-14px)' }, { opacity: 1, transform: 'translateY(0)' }],
-        { duration: 520, delay: 80 + idx * 60, easing: ease, fill: 'both' }
-      );
-      a.onfinish = () => { el.classList.remove('pre'); a.cancel(); };
-    });
+    const aTopbar = topbar.animate(
+      [{ opacity: 0, transform: 'translateX(-50%) translateY(-14px)' }, { opacity: 1, transform: 'translateX(-50%) translateY(0)' }],
+      { duration: 520, delay: 80, easing: ease, fill: 'both' }
+    );
+    aTopbar.onfinish = () => { topbar.classList.remove('pre'); aTopbar.cancel(); };
 
     const aWm = wm.animate(
       [{ opacity: 0, transform: 'translateY(24px)' }, { opacity: 1, transform: 'translateY(0)' }],
@@ -477,7 +479,20 @@
     ];
   }
 
+  function syncNavState() {
+    if (tbProjectsDrop) tbProjectsDrop.classList.toggle('is-active', mode === 'case');
+    if (tbAboutDrop) tbAboutDrop.classList.toggle('is-active', activeModal === aboutModal);
+    if (tbContactLink) tbContactLink.classList.toggle('is-active', activeModal === contactModal);
+    tbCaseButtons.forEach(btn => {
+      const isCurrent = mode === 'case' && Number(btn.dataset.caseIdx) === cur;
+      btn.classList.toggle('is-current', isCurrent);
+      if (isCurrent) btn.setAttribute('aria-current', 'true');
+      else btn.removeAttribute('aria-current');
+    });
+  }
+
   function fillCase(i, skipPlace = false) {
+    syncNavState();
     const c = CASES[i];
     ticketTitle.textContent = c.title;
     ticketRows.forEach((el, idx) => {
@@ -556,22 +571,23 @@
     );
   }
 
-  function arriveCase() {
+  function arriveCase(targetIdx = 0) {
     mode = 'case';
-    cur = 0;
+    cur = targetIdx;
     document.body.classList.add('is-case');
+    syncNavState();
     screen.style.opacity = '1';
 
     const anims = [];
     const aFlash = pulseFlash(0.55, 600);
     if (aFlash) anims.push(trackAnim(aFlash));
 
-    showCaseView(0);
+    showCaseView(targetIdx);
     if (!RM) {
-      cancelElementAnims([caseViews[0]]);
+      cancelElementAnims([caseViews[targetIdx]]);
       anims.push(
         trackAnim(
-          caseViews[0].animate(
+          caseViews[targetIdx].animate(
             [{ opacity: 0, transform: 'scale(1.06)' }, { opacity: 1, transform: 'scale(1)' }],
             { duration: 700, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'both' }
           )
@@ -579,7 +595,7 @@
       );
     }
 
-    caseIn(0, true).forEach(a => anims.push(trackAnim(a)));
+    caseIn(targetIdx, true).forEach(a => anims.push(trackAnim(a)));
 
     if (RM) {
       busy = false;
@@ -590,7 +606,7 @@
     return anims;
   }
 
-  async function toCase() {
+  async function toCase(targetIdx = 0) {
     if (busy || mode === 'case') return;
     busy = true;
     transitionTarget = 'case';
@@ -607,10 +623,10 @@
       cut.style.opacity = '0';
       caseplateWrap.style.opacity = '1';
       if (caseplateBlur) caseplateBlur.style.opacity = '0';
-      fillCase(0, true);
+      fillCase(targetIdx, true);
       const dims = isMobile ? measureMobileCaseDims() : null;
       place('case', { dims });
-      arriveCase();
+      arriveCase(targetIdx);
       return;
     }
 
@@ -622,7 +638,7 @@
     cancelActiveAnims();
 
     // Read-then-write batch at t = 0
-    fillCase(0, true);
+    fillCase(targetIdx, true);
     const dims = isMobile ? measureMobileCaseDims() : null;
     const fromTf = frame.style.transform || placeTransformString(pose(mode));
     const toTf = place('case', { applyTransform: false, dims });
@@ -733,7 +749,7 @@
     await aCasePlate.finished.catch(() => {});
     if (gen !== txGen) return;
 
-    const arriveAnims = arriveCase();
+    const arriveAnims = arriveCase(targetIdx);
 
     await Promise.all([
       aFrame.finished.catch(() => {}),
@@ -755,7 +771,7 @@
     [wm, mWm, scriptEl, mScript, badge, mBadgeWrap].forEach(el => { el.style.opacity = '0'; });
     ticket.style.opacity = '1';
     [descKey, descText, descNum, repoLink].forEach(el => { el.style.opacity = '1'; });
-    caseViews[0].style.opacity = '1';
+    caseViews[targetIdx].style.opacity = '1';
 
     cancelActiveAnims();
     busy = false;
@@ -981,12 +997,14 @@
     transitionTarget = null;
     document.body.classList.remove('busy');
     startSway();
+    syncNavState();
   }
 
   function snapToSettledState(targetMode) {
     const isCase = targetMode === 'case';
     mode = isCase ? 'case' : 'hero';
     document.body.classList.toggle('is-case', isCase);
+    syncNavState();
 
     cancelActiveAnims();
     cancelElementAnims([
@@ -1072,6 +1090,7 @@
     activeModal = modalEl;
     modalEl.classList.add('open');
     modalEl.setAttribute('aria-hidden', 'false');
+    syncNavState();
     if (focusEl) focusEl.focus({ preventScroll: true });
   }
 
@@ -1080,6 +1099,7 @@
     activeModal.classList.remove('open');
     activeModal.setAttribute('aria-hidden', 'true');
     activeModal = null;
+    syncNavState();
     if (restoreFocus && lastFocusedEl && lastFocusedEl.isConnected) {
       lastFocusedEl.focus({ preventScroll: true });
     }
@@ -1091,12 +1111,136 @@
     openModal(contactModal, contactClose, opts);
   }
 
-  t1.addEventListener('click', () => {
-    openModal(aboutModal, aboutClose);
+  function closeDrops() {
+    tbDrops.forEach(drop => {
+      drop.classList.remove('open');
+      const btn = drop.querySelector('.tb-link');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+    });
+  }
+
+  function closeDrawer() {
+    topbar.classList.remove('drawer-open');
+    tbBurger.setAttribute('aria-expanded', 'false');
+    tbDrawer.setAttribute('aria-hidden', 'true');
+  }
+
+  function closeMenus() {
+    closeDrops();
+    closeDrawer();
+  }
+
+  function isMenuOpen() {
+    return topbar.classList.contains('drawer-open') || tbDrops.some(d => d.classList.contains('open'));
+  }
+
+  const canHover = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  let dropCloseTimer = null;
+
+  function openDrop(drop) {
+    clearTimeout(dropCloseTimer);
+    closeDrops();
+    drop.classList.add('open');
+    const btn = drop.querySelector('.tb-link');
+    if (btn) btn.setAttribute('aria-expanded', 'true');
+  }
+
+  tbDrops.forEach(drop => {
+    const trigger = drop.querySelector('.tb-link');
+    const items = Array.from(drop.querySelectorAll('.tb-menu-item'));
+
+    trigger.addEventListener('click', e => {
+      e.stopPropagation();
+      const willOpen = !drop.classList.contains('open');
+      if (willOpen) openDrop(drop);
+      else closeDrops();
+    });
+
+    if (canHover) {
+      drop.addEventListener('pointerenter', () => {
+        if (window.innerWidth > 900) openDrop(drop);
+      });
+      drop.addEventListener('pointerleave', () => {
+        if (window.innerWidth > 900) {
+          dropCloseTimer = setTimeout(closeDrops, 140);
+        }
+      });
+    }
+
+    drop.addEventListener('keydown', e => {
+      if (!items.length) return;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Home' || e.key === 'End') {
+        e.preventDefault();
+        if (!drop.classList.contains('open')) openDrop(drop);
+        const curIdx = items.indexOf(document.activeElement);
+        let nextIdx = 0;
+        if (e.key === 'Home') nextIdx = 0;
+        else if (e.key === 'End') nextIdx = items.length - 1;
+        else if (e.key === 'ArrowDown') nextIdx = curIdx < 0 ? 0 : (curIdx + 1) % items.length;
+        else nextIdx = curIdx <= 0 ? items.length - 1 : curIdx - 1;
+        items[nextIdx].focus();
+      }
+    });
   });
 
-  t2.addEventListener('click', () => {
-    if (mode === 'hero') toCase();
+  if (canHover && !RM && !LOW_SPEC) {
+    let spotRaf = 0;
+    let spotX = 0;
+    let spotY = 0;
+    tbInner.addEventListener('pointermove', e => {
+      const rect = tbInner.getBoundingClientRect();
+      spotX = e.clientX - rect.left;
+      spotY = e.clientY - rect.top;
+      if (!spotRaf) {
+        spotRaf = requestAnimationFrame(() => {
+          tbInner.style.setProperty('--mx', spotX + 'px');
+          tbInner.style.setProperty('--my', spotY + 'px');
+          spotRaf = 0;
+        });
+      }
+    }, { passive: true });
+  }
+
+  tbBurger.addEventListener('click', e => {
+    e.stopPropagation();
+    const willOpen = !topbar.classList.contains('drawer-open');
+    closeDrops();
+    topbar.classList.toggle('drawer-open', willOpen);
+    tbBurger.setAttribute('aria-expanded', String(willOpen));
+    tbDrawer.setAttribute('aria-hidden', String(!willOpen));
+  });
+
+  document.addEventListener('click', e => {
+    if (!topbar.contains(e.target)) closeMenus();
+  });
+
+  tbBrand.addEventListener('click', () => {
+    closeMenus();
+    if (mode === 'case') toHero();
+  });
+
+  topbar.querySelectorAll('[data-open-about]').forEach(el => {
+    el.addEventListener('click', () => {
+      closeMenus();
+      openModal(aboutModal, aboutClose);
+    });
+  });
+
+  topbar.querySelectorAll('[data-open-contact]').forEach(el => {
+    el.addEventListener('click', e => {
+      e.preventDefault();
+      closeMenus();
+      openContactModal(el.dataset.openContact || 'Get in touch');
+    });
+  });
+
+  topbar.querySelectorAll('[data-case-idx]').forEach(el => {
+    el.addEventListener('click', () => {
+      const idx = Number(el.dataset.caseIdx) || 0;
+      closeMenus();
+      if (mode === 'hero') toCase(idx);
+      else swapTo(idx);
+    });
   });
 
   aboutClose.addEventListener('click', () => closeModal());
@@ -1106,21 +1250,11 @@
 
   aboutProjectsBtn.addEventListener('click', () => {
     closeModal({ restoreFocus: false });
-    if (mode === 'hero') toCase();
+    if (mode === 'hero') toCase(0);
   });
 
   aboutContactBtn.addEventListener('click', () => {
     openContactModal('Get in touch', { preserveTrigger: true });
-  });
-
-  t3.addEventListener('click', e => {
-    e.preventDefault();
-    openContactModal('Get in touch');
-  });
-
-  t4.addEventListener('click', e => {
-    e.preventDefault();
-    openContactModal('Discuss a project');
   });
 
   contactClose.addEventListener('click', () => closeModal());
@@ -1158,10 +1292,6 @@
     }, 1800);
   });
 
-  logo.addEventListener('click', () => {
-    if (mode === 'case') toHero();
-  });
-
   prevBtn.addEventListener('click', stepPrev);
   nextBtn.addEventListener('click', stepNext);
   screenHit.addEventListener('click', () => {
@@ -1176,6 +1306,7 @@
 
   window.addEventListener('wheel', e => {
     if (activeModal) return;
+    if (isMenuOpen() && topbar.contains(e.target)) return;
     e.preventDefault();
     if (busy || Math.abs(e.deltaY) < 18) return;
     const now = performance.now();
@@ -1186,12 +1317,12 @@
   }, { passive: false });
 
   window.addEventListener('touchstart', e => {
-    if (activeModal) return;
+    if (activeModal || (isMenuOpen() && topbar.contains(e.target))) return;
     if (e.touches.length === 1) touchY = e.touches[0].clientY;
   }, { passive: true });
 
   window.addEventListener('touchend', e => {
-    if (activeModal || touchY === null || e.changedTouches.length !== 1) return;
+    if (activeModal || (isMenuOpen() && topbar.contains(e.target)) || touchY === null || e.changedTouches.length !== 1) return;
     const dy = touchY - e.changedTouches[0].clientY;
     touchY = null;
     if (busy || Math.abs(dy) < 40) return;
@@ -1200,6 +1331,11 @@
   }, { passive: true });
 
   window.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !activeModal && isMenuOpen()) {
+      e.preventDefault();
+      closeMenus();
+      return;
+    }
     if (activeModal) {
       if (e.key === 'Escape') {
         e.preventDefault();
